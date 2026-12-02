@@ -6,6 +6,8 @@ export async function getWorks(worksQuery: GetWorksQuery) {
   const worksPage = await worksRepository.findWorks(
     worksQuery.limit,
     worksQuery.cursor,
+    worksQuery.keyword,
+    worksQuery.searchField
   );
   return { worksPage };
 }

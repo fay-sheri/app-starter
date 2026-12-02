@@ -17,7 +17,7 @@ export function BasicLayout({
   className,
 }: BasicLayoutProps) {
   return (
-    <Layout className={` h-screen ${className ?? ""}`}>
+    <Layout className={` min-h-screen ${className ?? ""}`}>
       {header !== undefined && <Header>{header}</Header>}
       <Content>{content}</Content>
       {footer !== undefined && <Footer>{footer}</Footer>}

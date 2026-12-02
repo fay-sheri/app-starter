@@ -11,6 +11,13 @@ export const getWorksQuerySchema = z.object({
       return Math.min(Math.max(num, 1), 50);
     }),
   cursor: z.string().optional(), //base64
+  //搜索关键词
+  keyword: z.string().optional(),
+  //搜索字段，默认 all
+  searchField: z
+    .enum(["all", "title", "author"])
+    .optional()
+    .default("all"),
 });
 
 export type GetWorksQuery = z.infer<typeof getWorksQuerySchema>;
