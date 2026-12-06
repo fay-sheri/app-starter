@@ -38,6 +38,8 @@ export function encodeCursor(createdAt: string, id: string) {
 export async function findWorks(
   limit: number,
   cursor?: string,
+  keyword?: string,
+  searchField?: 'all' | 'title' | 'author',
 ): Promise<WorksPage> {
   const queryLimit = limit + 1;
   let query = `
@@ -47,13 +49,37 @@ export async function findWorks(
   const params: (string | number)[] = [];
   let paramIndex = 1;
 
+  const conditions: string[] = [];
+
+  //搜索条件
+  if (keyword) {
+    const searchPattern = `%${keyword}%`;
+    if (searchField === 'all') {
+      conditions.push(
+        `(title ILIKE $${paramIndex} OR author ILIKE $${paramIndex + 1} )`
+      );
+      params.push(searchPattern, searchPattern);
+      paramIndex += 2;
+    } else {
+      //单独添加
+      conditions.push(`${searchField} ILIKE $${paramIndex}`);
+      params.push(searchPattern);
+      paramIndex++;
+    }
+  }
+
+  //游标条件
   if (cursor) {
     const { createdAt, id } = decodeCursor(cursor);
-    query += ` WHERE (created_at, id) < ($${paramIndex}, $${paramIndex + 1})`;
+    conditions.push(`(created_at, id) < ($${paramIndex}::timestamptz, $${paramIndex + 1})`);
     params.push(createdAt, id);
     paramIndex += 2;
   }
 
+  //拼接WHERE
+  if (conditions.length > 0) {
+    query += ` WHERE ${conditions.join(' AND ')}`;
+  }
   query += ` ORDER BY created_at DESC, id DESC LIMIT $${paramIndex}`;
   params.push(queryLimit);
 

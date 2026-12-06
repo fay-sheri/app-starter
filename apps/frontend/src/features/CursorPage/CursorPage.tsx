@@ -1,8 +1,10 @@
 import { Button, Input, Empty, Spin } from "antd";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useWorks } from "./useWorks";
-
+import { UploadEntry } from "../Upload/UploadEntry";
 export function CurosorPage() {
+  const [keyword, setKeyword] = useState("");
+  const [searchField, setSearchField] = useState<'all' | 'title' | 'author'>('all');
   const {
     data,
     isLoading,
@@ -11,8 +13,12 @@ export function CurosorPage() {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-  } = useWorks();
+    isFetchNextPageError,
+    refetch,
+  } = useWorks({ keyword: keyword || undefined, searchField });
+  const isFirstPageError = isError && !data;
   const works = data?.pages.flatMap((n) => n.list) ?? [];
+
   const sentinelRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = sentinelRef.current;
@@ -31,6 +37,7 @@ export function CurosorPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
+      <UploadEntry />
       {/* 头部文案 */}
       <div className="mb-6 text-center">
         <h1 className="text-3xl font-bold">发现优秀作品</h1>
@@ -39,7 +46,15 @@ export function CurosorPage() {
 
       {/* 搜索 + 筛选 */}
       <div className="mb-6 flex flex-wrap items-center gap-3">
-        <Input.Search placeholder="搜作品 / 作者" className="w-72" />
+        <Input.Search
+          placeholder="搜作品 / 作者"
+          className="w-72"
+          allowClear
+          onSearch={(value) => setKeyword(value.trim())}
+          onChange={(e) => {
+            if (!e.target.value) setKeyword("");
+          }}
+        />
         <Button type="primary">最新</Button>
         <Button>热门</Button>
         <Button>关注</Button>
@@ -49,9 +64,12 @@ export function CurosorPage() {
           <Spin description={<p>"加载中..."</p>} />
         </div>
       )}
-      {isError && (
+      {isFirstPageError && (
         <div className="py-20 text-center text-red-500">
-          出错：{(error as Error).message}
+          加载失败：{(error as Error).message}
+          <Button onClick={() => refetch()} className="ml-2">
+            重试
+          </Button>
         </div>
       )}
       {/* 网格 */}
@@ -83,6 +101,15 @@ export function CurosorPage() {
           <div className="py-6 text-center">
             {isFetchingNextPage && (
               <span className="text-gray-400">加载中...</span>
+            )}
+            {/*加载更多失败 */}
+            {isFetchNextPageError && (
+              <span className="text-red-400">
+                加载失败，
+                <button onClick={() => fetchNextPage()} className="underline">
+                  重试
+                </button>
+              </span>
             )}
             {!hasNextPage && works.length > 0 && (
               <span className="text-gray-300">没有更多了</span>
