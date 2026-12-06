@@ -1,7 +1,7 @@
 import { Button, Input, Empty, Spin } from "antd";
 import { useEffect, useRef, useState } from "react";
 import { useWorks } from "./useWorks";
-
+import { UploadEntry } from "../Upload/UploadEntry";
 export function CurosorPage() {
   const [keyword, setKeyword] = useState("");
   const [searchField, setSearchField] = useState<'all' | 'title' | 'author'>('all');
@@ -37,6 +37,7 @@ export function CurosorPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
+      <UploadEntry />
       {/* 头部文案 */}
       <div className="mb-6 text-center">
         <h1 className="text-3xl font-bold">发现优秀作品</h1>

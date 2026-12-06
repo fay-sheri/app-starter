@@ -12,6 +12,7 @@
   "dependencies": {
     "@ant-design/icons": "^6.3.4",
     "@hookform/resolvers": "^3.10.0",
+    "@jielga/react-popup-window": "^0.3.2",
     "@tanstack/react-query": "^5.104.5",
     "antd": "^6.6.7",
     "axios": "^1.20.0",

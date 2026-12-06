@@ -39,9 +39,13 @@ createRoot(document.getElementById("root")!).render(
     <QueryClientProvider client={queryClient}>
       {/* css 注入ant层 */}
       <StyleProvider layer>
-        {/* 语言和自定义主题 */}
-        <ConfigProvider locale={zhCN} theme={myTheme}>
-          {/* 避免弹窗类样式错误 */}
+        {/* 全局注入：中文语言 + 自定义主题；浮层挂到 trigger 所在 document 的 body，
+            使新窗口内的 Select/Tooltip 等不飞回主窗口 */}
+        <ConfigProvider
+          locale={zhCN}
+          theme={myTheme}
+          getPopupContainer={(t) => t?.ownerDocument?.body ?? document.body}
+        >
           <AntApp>
             <RouterProvider router={router} />
           </AntApp>
